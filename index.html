@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APGACHA FF - OFFICIAL ONLINE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Roboto:wght@900&display=swap');
+        body { background-color: #050505; font-family: 'Roboto', sans-serif; color: white; overflow-x: hidden; }
+        .ff-font { font-family: 'Oswald', sans-serif; }
+        .ff-card { background: #111; border: 2px solid #222; }
+    </style>
+</head>
+<body class="p-4" onload="initApp()">
+    <div class="max-w-md mx-auto pb-24">
+        <div id="fakeWinner" class="bg-black/95 border-l-4 border-yellow-500 p-3 mb-4 rounded hidden animate-pulse">
+            <p class="text-[11px] font-bold"><span class="text-yellow-500">HOT NEWS:</span> <span id="fakeName" class="text-white"></span> BARU SAJA DAPAT <span id="fakePrize" class="text-yellow-400"></span>!</p>
+        </div>
+
+        <header class="text-center mb-6">
+            <h1 class="ff-font text-5xl text-[#ffb400] italic tracking-tighter uppercase">APGACHA FF</h1>
+            <p onclick="activateAdmin()" class="text-[10px] text-gray-600 tracking-[5px] cursor-pointer uppercase font-bold">Owner: Fajar AP</p>
+        </header>
+
+        <div class="ff-card rounded-xl p-3 mb-4 border-l-4 border-blue-600">
+            <input type="text" id="buyerName" onchange="saveName()" placeholder="SET NICKNAME..." class="bg-transparent text-white font-black italic ff-font w-full text-xl uppercase outline-none">
+        </div>
+
+        <div class="ff-card rounded-2xl p-5 mb-5 border-t-2 border-gray-800 text-center">
+            <div class="flex justify-between items-center mb-5 text-left">
+                <div><p class="text-[10px] text-gray-400 font-black uppercase">Saldo Koin</p><p id="userKoin" class="text-5xl font-black italic text-yellow-500">0</p></div>
+                <button onclick="topup()" class="bg-[#ffb400] text-black ff-font px-10 py-3 rounded-xl font-black italic text-xl">TOP UP</button>
+            </div>
+            <button onclick="redeemKoin()" class="w-full bg-gradient-to-r from-purple-800 to-indigo-900 text-white ff-font py-4 rounded-2xl font-black italic text-[14px] border border-purple-500 uppercase">🎁 MASUKKAN KODE REDEEM</button>
+        </div>
+
+        <div class="ff-card rounded-[2.5rem] p-6 text-center border-b-[10px] border-[#ffb400] shadow-2xl mb-8">
+            <div class="bg-black rounded-3xl overflow-hidden border-4 border-gray-900 mb-6 h-56 flex items-center justify-center">
+                <img id="prizeImg" src="https://p4.wallpaperbetter.com/wallpaper/403/17/740/garena-free-fire-battlegrounds-official-logo-4k-wallpaper-preview.jpg" class="w-full h-full object-cover">
+            </div>
+            <div class="h-20 flex flex-col justify-center mb-4"><h2 id="resultText" class="ff-font text-2xl text-gray-500 italic uppercase tracking-widest text-center">READY?</h2></div>
+            <button onclick="spinGacha()" id="btnSpin" class="w-full bg-[#ffb400] text-black ff-font py-6 rounded-3xl font-black text-4xl italic uppercase active:translate-y-2 transition-all">DRAW (1 KOIN)</button>
+        </div>
+
+        <div class="ff-card rounded-2xl p-6 mb-8 border-t-4 border-yellow-500 bg-gradient-to-b from-[#111] to-black">
+            <h3 class="ff-font text-2xl text-white mb-6 italic uppercase text-center tracking-[0.2em] border-b border-gray-800 pb-2">🔥 PRIZE POOL GACHA 🔥</h3>
+            <div class="space-y-6">
+                <div class="bg-black/40 p-4 rounded-xl border border-yellow-600/30">
+                    <p class="ff-font text-xl text-[#FFD700] italic font-black uppercase tracking-widest mb-2 drop-shadow-md">✨ TINGKAT SR ✨</p>
+                    <ul class="text-sm text-gray-200 space-y-1 font-bold italic">
+                        <li>• AKUN FF SULTAN (SG OPM/LUMUT/RAPPER/EVO)</li>
+                        <li>• 1.000 DIAMOND FREE FIRE</li>
+                    </ul>
+                </div>
+                <div class="bg-black/40 p-4 rounded-xl border border-blue-600/30">
+                    <p class="ff-font text-xl text-[#00BFFF] italic font-black uppercase tracking-widest mb-2 drop-shadow-md">💎 TINGKAT R 💎</p>
+                    <ul class="text-sm text-gray-200 space-y-1 font-bold italic">
+                        <li>• AKUN POLOSAN SG</li>
+                        <li>• WEEKLY MEMBERSHIP</li>
+                        <li>• 100 DIAMOND FREE FIRE</li>
+                    </ul>
+                </div>
+                <div class="bg-black/40 p-4 rounded-xl border border-[#32CD32]/30">
+                    <p class="ff-font text-xl text-[#32CD32] italic font-black uppercase tracking-widest mb-2 drop-shadow-md">📦 TINGKAT C 📦</p>
+                    <ul class="text-sm text-gray-200 space-y-1 font-bold italic">
+                        <li>• SALDO RP 5.000</li>
+                        <li>• 12 DIAMOND FREE FIRE</li>
+                        <li>• SALDO RP 3.000</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <h3 class="ff-font text-lg text-yellow-500 mb-6 italic uppercase text-center tracking-[0.3em]">🎒 Backpack Saya</h3>
+            <div id="backpackList" class="space-y-4"></div>
+        </div>
+    </div>
+
+    <script>
+        // --- KONFIGURASI FIREBASE ONLINE ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyBy10EJj_CpVEqAz0Cl2Jg6nyfC5ZLclJw",
+            authDomain: "apgacha-688ea.firebaseapp.com",
+            databaseURL: "https://apgacha-688ea-default-rtdb.firebaseio.com",
+            projectId: "apgacha-688ea",
+            storageBucket: "apgacha-688ea.firebasestorage.app",
+            messagingSenderId: "427897895900",
+            appId: "1:427897895900:web:24cf423c49f4a56fb4ad19"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        const SECRETS = {
+            user: "66740bc98db09009125649c9cb0500900082e8b40423ef56d1837c08b39d4639",
+            pass: "6b4cd84fcae2d87c1b7d2c46d4a0959276dd57828421e18bf0b8d0c917dbe42a"
+        };
+
+        let koin = localStorage.getItem('koin') ? parseInt(localStorage.getItem('koin')) : 0;
+        let nickname = localStorage.getItem('nickname') || "PLAYER";
+        let backpack = JSON.parse(localStorage.getItem('backpack')) || [];
+        let redeemDB = {};
+
+        // Sinkronisasi Database Redeem
+        db.ref('redeem_codes').on('value', (s) => { redeemDB = s.val() || {}; });
+
+        function initApp() {
+            document.getElementById('buyerName').value = nickname;
+            updateDisplay(); updateBackpack(); startFakeWinner();
+        }
+
+        function spinGacha() {
+            if (koin < 1) return alert("SALDO HABIS! HUBUNGI OWNER.");
+            koin--; updateDisplay();
+            const res = document.getElementById('resultText');
+            res.innerHTML = "<span class='animate-pulse text-yellow-500 font-black italic'>DRAWING...</span>";
+            
+            setTimeout(() => {
+                let rK = Math.random() * 100;
+                let rH = Math.random() * 100;
+                let h = ""; let zonk = false;
+
+                // LOGIKA PROBABILITAS SR 0.1%, R 5%
+                if (rK <= 0.1) { h = rH <= 10 ? "AKUN FF SULTAN 🔥" : "1.000 DIAMOND 💎"; }
+                else if (rK <= 5.1) {
+                    if (rH <= 10) h = "AKUN POLOSAN SG 💎";
+                    else if (rH <= 40) h = "WEEKLY MEMBERSHIP ✨";
+                    else h = "100 DIAMOND 💎";
+                } else {
+                    if (rH <= 20) zonk = true;
+                    else if (rH <= 40) h = "RP 5.000 💵";
+                    else if (rH <= 70) h = "12 DIAMOND ✨";
+                    else h = "RP 3.000 💵";
+                }
+
+                if (zonk) {
+                    res.innerHTML = "<b class='text-red-600 text-[16px] italic uppercase'>#𝙎𝘼𝙔𝘼𝙉𝙂 𝘽𝘼𝙉𝙂𝙀𝙏 𝙆𝘼𝙆, 𝙆𝙐𝙍𝘼𝙉𝙂 𝘽𝙀𝙍𝙐𝙉𝙏𝙐𝙉𝙂#</b>";
+                } else {
+                    res.innerHTML = `<span class='text-yellow-400 font-black italic underline uppercase text-center'>DAPAT: ${h}</span>`;
+                    backpack.push({ id: Date.now(), item: h, date: new Date().toLocaleString() });
+                    localStorage.setItem('backpack', JSON.stringify(backpack));
+                    updateBackpack();
+                }
+            }, 1500);
+        }
+
+        function updateDisplay() { document.getElementById('userKoin').innerText = koin; localStorage.setItem('koin', koin); }
+        function saveName() { nickname = document.getElementById('buyerName').value.toUpperCase(); localStorage.setItem('nickname', nickname); }
+        function topup() { window.open("https://wa.me/6287783141760?text=Halo+min+mau+topup+koin"); }
+
+        function redeemKoin() {
+            let k = prompt("MASUKKAN KODE REDEEM:").toUpperCase();
+            if (redeemDB[k]) {
+                let j = redeemDB[k]; koin += j;
+                db.ref('redeem_codes/' + k).remove();
+                updateDisplay(); alert("BERHASIL! + " + j + " KOIN.");
+            } else { alert("KODE SALAH!"); }
+        }
+
+        function claimHadiah(id, h) {
+            window.open(`https://wa.me/6287783141760?text=Halo+FajarAP+claim+hadiah:+${h}`);
+            backpack = backpack.filter(i => i.id !== id);
+            localStorage.setItem('backpack', JSON.stringify(backpack)); updateBackpack();
+        }
+
+        function updateBackpack() {
+            const list = document.getElementById('backpackList');
+            if (backpack.length === 0) { list.innerHTML = "<p class='text-center text-gray-700 italic text-[10px]'>BACKPACK KOSONG</p>"; return; }
+            list.innerHTML = backpack.map(p => `<div class="bg-[#111] p-4 rounded-xl flex justify-between items-center border-l-4 border-yellow-500 border border-gray-800"><div><p class="text-xs font-black text-white italic uppercase">${p.item}</p><p class="text-[7px] text-gray-500">${p.date}</p></div><button onclick="claimHadiah(${p.id}, '${p.item}')" class="bg-green-600 text-[10px] px-4 py-2 rounded font-black italic uppercase">CLAIM</button></div>`).join('');
+        }
+
+        function startFakeWinner() {
+            const n = ["Tatakae", "Windut", "Sultan_Keren", "Adit_Pro", "Rangga_SG2"];
+            const p = ["AKUN SULTAN 🔥", "1.000 DIAMOND 💎", "WEEKLY ✨"];
+            setInterval(() => {
+                const box = document.getElementById('fakeWinner');
+                document.getElementById('fakeName').innerText = n[Math.floor(Math.random() * n.length)];
+                document.getElementById('fakePrize').innerText = p[Math.floor(Math.random() * p.length)];
+                box.classList.remove('hidden'); setTimeout(() => box.classList.add('hidden'), 5000);
+            }, 12000);
+        }
+
+        function activateAdmin() {
+            let u = prompt("USER:"); let p = prompt("PASS:");
+            if (CryptoJS.SHA256(u).toString() === SECRETS.user && CryptoJS.SHA256(p).toString() === SECRETS.pass) {
+                let m = prompt("ADMIN ONLINE:\n1. TAMBAH KOIN\n2. BUAT REDEEM ONLINE");
+                if (m === "1") { koin += parseInt(prompt("JUMLAH:")); updateDisplay(); }
+                else if (m === "2") { 
+                    let k = prompt("KODE:").toUpperCase(); let v = prompt("KOIN:"); 
+                    db.ref('redeem_codes/' + k).set(parseInt(v)); alert("KODE " + k + " AKTIF!"); 
+                }
+            }
+        }
+    </script>
+</body>
+</html>
